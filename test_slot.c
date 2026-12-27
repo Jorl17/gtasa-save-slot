@@ -12,6 +12,21 @@ static int save(const char *name, int selected) {
     strcpy((char *)VALID_SAVE_NAME, name); *(signed char *)SELECTED_SLOT = (signed char)selected; g_seen = -9;
     return ((GenericSave)GENERIC_SAVE)(5);
 }
+static int g_written, g_removed, g_wrong;
+static int count_list(void) {
+    int n = 0;
+    for (unsigned i = 0; i < PICKUP_COUNT; i++) n += ((Pickup *)PICKUPS)[i].type != TYPE_NONE;
+    return n;
+}
+static unsigned char __cdecl write_list(void) { g_written = count_list(); return 1; }
+static unsigned char __cdecl read_list(void) { return 1; }
+static void __cdecl remove_one(int handle) {
+    Pickup *p = &((Pickup *)PICKUPS)[handle & 0xFFFF];
+    g_wrong += p->reference != (uint16_t)((unsigned)handle >> 16);
+    p->type = TYPE_NONE;
+    g_removed++;
+}
+static int call_at(const unsigned char *code) { return ((unsigned char(__cdecl *)(void))(code + 5 + *(const int32_t *)(code + 1)))(); }
 int main(int argc, char **argv) {
     uintptr_t from = (uintptr_t)g_space;
     if (argc < 2 || from > GENERIC_SAVE || from + sizeof g_space < VALID_SAVE_NAME + 300) { printf("bad layout %p\n", (void *)from); return 2; }
@@ -49,5 +64,20 @@ int main(int argc, char **argv) {
     check("a CLEO script does not block a save", save("GTASAsf8.b", 0) == 1);
     *(unsigned char **)thread = NULL;
     check("saves work again after the mission", save("GTASAsf7.b", 0) == 1 && g_seen == 6);
+
+    /* the icons of the houses that a mod sells */
+    unsigned char *calls[] = {(unsigned char *)SAVE_PICKUPS_CALL, (unsigned char *)LOAD_PICKUPS_CALL}, *remove = (unsigned char *)REMOVE_PICKUP;
+    void *functions[] = {(void *)write_list, (void *)read_list};
+    check("without the calls of the game nothing changes", !hook_pickups());
+    for (int i = 0; i < 2; i++) { calls[i][0] = 0xE8; *(int32_t *)(calls[i] + 1) = (int32_t)((unsigned char *)functions[i] - (calls[i] + 5)); }
+    remove[0] = 0xE9; *(int32_t *)(remove + 1) = (int32_t)((unsigned char *)remove_one - (remove + 5));
+    Pickup *list = (Pickup *)PICKUPS;
+    for (int i = 0; i < 25; i++) list[500 + i] = (Pickup){.x = 2045, .y = -9809, .type = TYPE_PROPERTY_FOR_SALE, .reference = (uint16_t)(60000 + i)};
+    list[7] = (Pickup){.x = 2528, .y = -14180, .type = TYPE_PROPERTY_FOR_SALE}; /* a house of the game */
+    list[8] = (Pickup){.x = 2045, .y = -9809, .type = 3};                       /* another pickup at the same place */
+    check("the calls are replaced", hook_pickups());
+    check("a save has the other pickups and none of the 25 icons", call_at(calls[0]) == 1 && g_written == 2);
+    check("the icons are still in the game after the save", count_list() == 27);
+    check("loading an old save removes exactly the 25 icons", call_at(calls[1]) == 1 && count_list() == 2 && g_removed == 25 && !g_wrong);
     printf("%d failures\n", g_failures); return g_failures != 0;
 }
