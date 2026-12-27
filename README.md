@@ -7,8 +7,8 @@ An add-on for GTA San Andreas. It is part of [my custom GTA San Andreas mod set]
 ## What you need
 
 - GTA San Andreas **1.0 US** (`gta_sa.exe`). Other versions have other addresses, and Steam and Rockstar copies must be downgraded first.
-- [Mod Loader](https://github.com/thelink2012/modloader) and an ASI loader.
-- CLEO 4.4.4.
+- [Mod Loader](https://github.com/thelink2012/modloader) and an [ASI loader](https://github.com/ThirteenAG/Ultimate-ASI-Loader).
+- [CLEO](https://github.com/cleolibrary/CLEO4) 4.4.4.
 - Useful with an autosave mod.
 
 ## Install
