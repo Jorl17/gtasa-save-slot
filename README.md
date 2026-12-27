@@ -1,6 +1,6 @@
 # Save Slot
 
-Protects your save files. The data of CLEO scripts is always saved with the right save, and the game does not save during a mission, because such a save crashes when you load it. If you use [Enterable Hidden Interiors Repatched](https://libertycity.net/files/gta-san-andreas/222241-enterable-hidden-interiors-repatched.html), you also no longer pay several times when you buy one of its houses. This add-on is mostly useful with an autosave mod.
+Protects your save files. The data of [CLEO](https://github.com/cleolibrary/CLEO4) scripts is always saved with the right save, and the game does not save during a mission, because such a save crashes when you load it. If you use [Enterable Hidden Interiors Repatched](https://libertycity.net/files/gta-san-andreas/222241-enterable-hidden-interiors-repatched.html), you also no longer pay several times when you buy one of its houses. This add-on is mostly useful with an autosave mod.
 
 This is one part of [my custom GTA San Andreas mod set](https://github.com/Jorl17/gtasa-mods), the way in which I play the game.
 
@@ -26,11 +26,11 @@ I normally install my whole game with [App Recipes](https://github.com/Jorl17/ap
 
 ## How it works
 
-**The data of scripts.** CLEO stores the variables of its scripts in `cleo_saves\cs<slot>.sav`. It takes the number of the slot from the last choice in the save or load menu. An autosave is written without that menu, so the variables would go into the file of another save. During a save, we set the slot from the name of the save file, and put the old value back afterwards.
+**The data of scripts.** [CLEO](https://github.com/cleolibrary/CLEO4) stores the variables of its scripts in `cleo_saves\cs<slot>.sav`. It takes the number of the slot from the last choice in the save or load menu. An autosave is written without that menu, so the variables would go into the file of another save. During a save, we set the slot from the name of the save file, and put the old value back afterwards.
 
 **Saves during a mission.** A save contains the state of a running mission script but not its code, so the game crashes when it is loaded. We refuse a save while a mission script is running. The save file is opened only later in the same function, so your old save stays as it was.
 
-**The houses of Enterable Hidden Interiors.** That mod sells three houses, in Mulholland, Richman and Bayside. Its script removes the icons of these houses before a save from the menu and makes new ones after loading. A save without the menu, such as an autosave, contains the icons, so each load adds more of them at the same place. When you walk into them, you pay for every one, and the script does not notice, because it knows only its own icon. We leave these icons out of every save, and after loading we remove those that are in an older save. Without that mod, there is nothing to remove.
+**The houses of [Enterable Hidden Interiors](https://libertycity.net/files/gta-san-andreas/222241-enterable-hidden-interiors-repatched.html).** That mod sells three houses, in Mulholland, Richman and Bayside. Its script removes the icons of these houses before a save from the menu and makes new ones after loading. A save without the menu, such as an autosave, contains the icons, so each load adds more of them at the same place. When you walk into them, you pay for every one, and the script does not notice, because it knows only its own icon. We leave these icons out of every save, and after loading we remove those that are in an older save. Without that mod, there is nothing to remove.
 
 The log has a line for each save with its slot, one when we refused a save, and one when we removed old icons. To allow saves during a mission, add `-DREFUSE_DURING_MISSION=0` to the command in `build.sh`.
 
@@ -46,13 +46,13 @@ We read, call or change these addresses:
 | `0x5D1934` | `LOAD_PICKUPS_CALL` | the call in GenericLoad that reads the list of pickups |
 | `0x9788C0` | `PICKUPS` | CPickups::aPickUps, the list of the 620 pickups, which contains the icons of houses |
 | `0xA8B42C` | `ACTIVE_SCRIPTS` | CTheScripts::pActiveScripts, first CRunningScript of a linked list |
-| `0xA8B430` | `SCRIPT_POOL` | CTheScripts::ScriptsArray, 96 scripts of 0xE0 bytes. CLEO scripts are elsewhere. |
+| `0xA8B430` | `SCRIPT_POOL` | CTheScripts::ScriptsArray, 96 scripts of 0xE0 bytes. [CLEO](https://github.com/cleolibrary/CLEO4) scripts are elsewhere. |
 | `0xBA68A7` | `SELECTED_SLOT` | FrontEndMenuManager.m_nSelectedSaveGame, 0 to 7 (char) |
 | `0xC16DB8` | `VALID_SAVE_NAME` | CGenericGameStorage::ms_ValidSaveName, "...\GTASAsf<1-8>.b" |
 
 ## Build and tests
 
-Put the `bin` folder of llvm-mingw in `PATH` and run this in a shell such as Git Bash:
+Put the `bin` folder of [llvm-mingw](https://github.com/mstorsjo/llvm-mingw) in `PATH` and run this in a shell such as [Git Bash](https://git-scm.com/downloads):
 
     sh build.sh
 
